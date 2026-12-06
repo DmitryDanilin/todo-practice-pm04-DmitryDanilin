@@ -1,8 +1,8 @@
 {
-  "name": "todo-practice-pm02-pm11-dmitrydanilin",
+  "name": "todo-practice-pm04-dmitrydanilin",
   "version": "1.0.0",
   "private": true,
-  "description": "Учебный список задач: TodoMVC, HTTP API и SQLite для ПМ.02 и ПМ.11",
+  "description": "Сопровождение учебного ToDoList: производственная практика ПМ.04",
   "scripts": {
     "test": "tape test/*.test.js && node --test tests/application.test.mjs",
     "start": "node server/index.mjs",
