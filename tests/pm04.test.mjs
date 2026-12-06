@@ -38,3 +38,30 @@ test('ПМ04: health подтверждает готовность БД без �
   assert.deepEqual(await response.json(), { status: 'ok', database: 'ready' });
   assert.equal(response.headers.get('cache-control'), 'no-store');
 });
+
+
+test('ПМ04: временная блокировка rename повторяется, постоянный отказ сохраняет прежний файл', async (t) => {
+  const { atomicWrite } = await import('../server/atomic-write.mjs');
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'todo-pm04-write-'));
+  const file = path.join(directory, 'state');
+  try {
+    fs.writeFileSync(file, 'old');
+    const original = fs.renameSync;
+    let attempts = 0;
+    const mocked = t.mock.method(fs, 'renameSync', (from, to) => {
+      if (++attempts < 3) throw Object.assign(new Error('temporarily locked'), { code: 'EPERM' });
+      original(from, to);
+    });
+    atomicWrite(file, Buffer.from('new'));
+    assert.equal(attempts, 3);
+    assert.equal(fs.readFileSync(file, 'utf8'), 'new');
+    mocked.mock.restore();
+    t.mock.method(fs, 'renameSync', () => { throw Object.assign(new Error('disk error'), { code: 'EIO' }); });
+    assert.throws(() => atomicWrite(file, Buffer.from('lost')), /disk error/);
+    assert.equal(fs.readFileSync(file, 'utf8'), 'new');
+    assert.equal(fs.existsSync(file + '.tmp'), false);
+  } finally {
+    for (const name of ['state', 'state.tmp']) { const p = path.join(directory, name); if (fs.existsSync(p)) fs.unlinkSync(p); }
+    fs.rmdirSync(directory);
+  }
+});

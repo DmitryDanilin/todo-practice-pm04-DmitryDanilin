@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import initSqlJs from 'sql.js';
+import { atomicWrite } from './atomic-write.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 export const defaultDatabasePath = path.join(root, 'data', 'todo.sqlite');
@@ -22,16 +23,6 @@ function acquireLock(file) {
   }
   fs.writeFileSync(lock, String(process.pid), { flag: 'wx' });
   return () => fs.unlinkSync(lock);
-}
-
-function atomicWrite(file, bytes) {
-  const temporary = `${file}.tmp`;
-  try {
-    fs.writeFileSync(temporary, bytes);
-    fs.renameSync(temporary, file);
-  } finally {
-    if (fs.existsSync(temporary)) fs.unlinkSync(temporary);
-  }
 }
 
 export async function openDatabase(file = defaultDatabasePath) {
