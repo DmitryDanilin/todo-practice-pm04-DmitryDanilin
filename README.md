@@ -109,4 +109,4 @@ API: `GET /api/health`, `GET /api/categories`, `GET /api/tasks`, `POST /api/task
 
 [Полная история](https://github.com/DmitryDanilin/todo-practice-pm04-DmitryDanilin/commits/master/). Каждый этап содержит обновление README. [Карта соответствия ПМ.04](docs/pm04-plan.md). Старые GIF/схемы и docs/development-log.md относятся к ПМ.02/ПМ.11; актуальные подтверждения ПМ.04 перечислены выше.
 
-Итоговый отчёт DOCX и TXT со ссылкой сохраняются в локальной папке практики ПМ.04. Подписи, печати, оценку и дату подписания оформляют участники практики.
+
