@@ -1,12 +1,12 @@
 import { createApplication } from './app.mjs';
 
-const port = Number(process.env.PORT || 3000);
-const host = process.env.HOST || '127.0.0.1';
+import { readConfiguration } from './config.mjs';
 
 try {
-  const { app, store } = await createApplication(process.env.TODO_DB_PATH);
+  const { port, host, databasePath } = readConfiguration();
+  const { app, store } = await createApplication(databasePath);
   const server = app.listen(port, host, () => {
-    console.log(`\nToDo запущен: http://${host}:${port}`);
+    console.log(`\nToDo запущен: http://${host.includes(':') ? '[' + host + ']' : host}:${port}`);
     console.log('Откройте этот адрес в браузере. Для остановки нажмите Ctrl+C.\n');
   });
   server.on('error', (error) => {

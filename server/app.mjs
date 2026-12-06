@@ -57,6 +57,10 @@ export async function createApplication(databasePath) {
   });
   app.use(express.json({ limit: '16kb' }));
 
+  app.get('/api/health', (req, res) => {
+    store.listCategories();
+    res.json({ status: 'ok', database: 'ready' });
+  });
   app.get('/api/categories', (req, res) => res.json(store.listCategories()));
   app.get('/api/tasks', (req, res) => res.json(store.listTasks()));
   app.post('/api/tasks', (req, res) => {

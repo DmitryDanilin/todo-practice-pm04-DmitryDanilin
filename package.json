@@ -4,10 +4,11 @@
   "private": true,
   "description": "Сопровождение учебного ToDoList: производственная практика ПМ.04",
   "scripts": {
-    "test": "tape test/*.test.js && node --test tests/application.test.mjs",
+    "test": "tape test/*.test.js && node --test tests/application.test.mjs tests/pm04.test.mjs",
     "start": "node server/index.mjs",
     "backup": "node scripts/database-tools.mjs backup",
-    "restore": "node scripts/database-tools.mjs restore"
+    "restore": "node scripts/database-tools.mjs restore",
+    "doctor": "node scripts/doctor.mjs"
   },
   "devDependencies": {
     "jsdom": "^26.1.0",
