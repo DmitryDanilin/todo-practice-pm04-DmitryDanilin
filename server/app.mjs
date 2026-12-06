@@ -38,17 +38,22 @@ export async function createApplication(databasePath) {
     res.set({
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'same-origin',
+      'X-Frame-Options': 'DENY',
+      'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
       'Content-Security-Policy': "default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
     });
+    if (!/^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/i.test(req.get('host') || '')) {
+      return next(fail('Разрешён только локальный Host.', 403));
+    }
     next();
   });
   app.use('/api', (req, res, next) => {
     res.set('Cache-Control', 'no-store');
+    const origin = req.get('origin');
+    if ((origin && origin !== `${req.protocol}://${req.get('host')}`) || req.get('sec-fetch-site') === 'cross-site') {
+      return next(fail('Запросы с другого сайта запрещены.', 403));
+    }
     if (['POST', 'PATCH', 'DELETE'].includes(req.method)) {
-      const origin = req.get('origin');
-      if (origin && origin !== `${req.protocol}://${req.get('host')}`) {
-        return next(fail('Запросы с другого сайта запрещены.', 403));
-      }
       if (req.method !== 'DELETE' && !req.is('application/json')) {
         return next(fail('Используйте Content-Type: application/json.', 415));
       }

@@ -127,3 +127,9 @@ HTML, CSS, JavaScript, Node.js, Express, SQLite через sql.js. Тесты: T
 Добавлен поиск по подстроке без учёта регистра, совместимый с фильтрами статуса и категории, кнопка сброса и число найденных задач. Поиск работает на клиенте и не меняет БД. [Учебные требования и критерии приёмки](docs/change-request.md). Новые тесты покрывают русский/латинский регистр, Unicode, пересечение фильтров, пустой запрос, HTML-строку и неизменность данных. Проверка: 40 Tape и 12 node:test.
 
 Chrome: 12 из 12 сценариев — успешно, включая поиск с CRUD, клавиатуру, ширину 390 px, HTML-строку и сетевую ошибку. [Протокол](docs/pm04-browser-qa.json), [до](docs/pm04-before.png), [после](docs/pm04-after.png), [поиск](docs/pm04-search.png), [мобильный вид](docs/pm04-mobile.png).
+
+### Этап 6 — защита и восстановление
+
+Добавлены проверка локального Host, запрет межсайтовых API-запросов по Origin/Sec-Fetch-Site, X-Frame-Options и Permissions-Policy. Проверяются некорректный JSON, Content-Type, лимит 16 KiB, отсутствие утечки stack и неизменность БД при ошибках. Добавлен `npm run check:maintenance` для реального CLI backup/restore на синтетической БД. [Модель защиты и ограничения](docs/security.md). Итоговые результаты проверок указаны в разделе завершения.
+
+Проверка этапа 6: 40 Tape + 14 node:test — успешно; `check:maintenance` — 5 проверок успешно. [Установка и обслуживание](docs/operations.md), [протокол восстановления](docs/maintenance-check.json), [аудит production](docs/audit-production.json), [полный аудит](docs/audit-full.json).

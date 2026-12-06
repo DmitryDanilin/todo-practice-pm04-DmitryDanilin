@@ -86,3 +86,33 @@ test('ПМ04: поиск совместим со статусом, катего�
   assert.deepEqual(filterTasks(tasks, { query: '<script>', category: 'none' }).map(t => t.id), [3]);
   assert.equal(filterTasks(tasks, { query: '  ' }).length, 3);
 });
+
+
+test('ПМ04: посторонний Host и межсайтовые API-запросы отклоняются', async (t) => {
+  const { origin } = await fixture(t);
+  const http = await import('node:http');
+  const status = await new Promise((resolve, reject) => {
+    const request = http.get(origin + '/api/tasks', { headers: { Host: 'attacker.invalid' } }, (response) => { response.resume(); response.on('end', () => resolve(response.statusCode)); });
+    request.on('error', reject);
+  });
+  assert.equal(status, 403);
+  assert.equal((await fetch(origin + '/api/tasks', { headers: { Origin: 'https://attacker.invalid' } })).status, 403);
+  assert.equal((await fetch(origin + '/api/tasks', { headers: { 'Sec-Fetch-Site': 'cross-site' } })).status, 403);
+  assert.equal((await fetch(origin + '/api/tasks')).status, 200);
+});
+
+test('ПМ04: JSON, Content-Type, размер и защитные заголовки', async (t) => {
+  const { origin, store } = await fixture(t);
+  for (const [body, type, status] of [['{', 'application/json', 400], ['title=x', 'text/plain', 415], [JSON.stringify({ title: 'x'.repeat(17000) }), 'application/json', 413]]) {
+    const response = await fetch(origin + '/api/tasks', { method: 'POST', headers: { 'Content-Type': type }, body });
+    assert.equal(response.status, status);
+    const text = JSON.stringify(await response.json());
+    assert.ok(!text.includes('stack') && !text.includes('node_modules'));
+  }
+  assert.deepEqual(store.listTasks(), []);
+  const home = await fetch(origin);
+  assert.equal(home.headers.get('x-frame-options'), 'DENY');
+  assert.equal(home.headers.get('x-content-type-options'), 'nosniff');
+  assert.match(home.headers.get('permissions-policy'), /camera=\(\)/);
+  assert.equal(home.headers.get('x-powered-by'), null);
+});

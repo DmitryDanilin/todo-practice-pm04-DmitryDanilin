@@ -1,0 +1,13 @@
+{
+  "checkedAt": "2026-12-06T19:58:56.067Z",
+  "node": "v24.22.3",
+  "syntheticData": true,
+  "checks": [
+    "doctor: HOST/PORT/TODO_DB_PATH и права каталога — OK",
+    "CLI backup после остановки: настоящая SQLite-копия — OK",
+    "CLI restore: одна исходная задача и страховочная копия — OK",
+    "Повторный запуск HTTP: health=ok, восстановленные данные доступны — OK",
+    "CLI backup при открытой БД отклоняется блокировкой — OK"
+  ],
+  "result": "passed"
+}
