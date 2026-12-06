@@ -1,3 +1,4 @@
+import { filterTasks } from './task-filter.mjs';
 // Продолжение собственного ToDo: форма todo-form и функция renderTodos.
 // Теперь вместо массива в памяти используем HTTP API и SQLite на сервере.
 const form = document.getElementById('todo-form');
@@ -5,6 +6,8 @@ const input = document.getElementById('todo-text');
 const todoList = document.getElementById('todo-list');
 const categoryInput = document.getElementById('todo-category');
 const categoryFilter = document.getElementById('category-filter');
+const searchInput = document.getElementById('task-search');
+const clearSearch = document.getElementById('clear-search');
 const dialog = document.getElementById('edit-dialog');
 const editForm = document.getElementById('edit-form');
 const editTitle = document.getElementById('edit-title');
@@ -51,6 +54,8 @@ function setBusy(value) {
   document.getElementById('cancel-edit').disabled = value;
   document.getElementById('close-dialog').disabled = value;
   categoryFilter.disabled = !ready;
+  searchInput.disabled = !ready;
+  clearSearch.disabled = !ready || !searchInput.value;
   todoList.setAttribute('aria-busy', String(value));
   if (value) {
     saveStatus.textContent = 'Сохранение…';
@@ -72,12 +77,7 @@ function fillCategories(categories) {
 }
 
 function visibleTasks() {
-  return todos.filter((todo) => {
-    const statusMatches = statusFilter === 'all' || (statusFilter === 'completed' ? todo.completed : !todo.completed);
-    const selected = categoryFilter.value;
-    const categoryMatches = selected === 'all' || (selected === 'none' ? todo.categoryId === null : todo.categoryId === Number(selected));
-    return statusMatches && categoryMatches;
-  });
+  return filterTasks(todos, { query: searchInput.value, status: statusFilter, category: categoryFilter.value });
 }
 
 function renderTodos() {
@@ -91,15 +91,17 @@ function renderTodos() {
   document.getElementById('count-completed').textContent = completed;
 
   const visible = visibleTasks();
+  document.getElementById('search-summary').textContent = `Показано: ${visible.length} из ${todos.length}`;
+  clearSearch.disabled = !ready || !searchInput.value;
   const model = { todos: visible.map((todo) => ({ ...todo, done: todo.completed })), hash: '#/' };
   const rendered = window.TodoApp.render_main(model);
   todoList.replaceChildren(...rendered.childNodes);
   document.getElementById('empty-state').hidden = visible.length > 0 || !ready;
   const noTasks = todos.length === 0;
-  document.getElementById('empty-title').textContent = noTasks ? 'Начните с одной задачи' : 'Здесь пока нет задач';
+  document.getElementById('empty-title').textContent = noTasks ? 'Начните с одной задачи' : 'Ничего не найдено';
   document.getElementById('empty-description').textContent = noTasks
     ? 'Добавьте её в поле выше. Остальное — по порядку.'
-    : 'Выберите другой фильтр или добавьте новую задачу.';
+    : 'Измените запрос или выберите другой фильтр.';
   document.getElementById('list-announcement').textContent = `Показано задач: ${visible.length}. Всего: ${todos.length}. Выполнено: ${completed}.`;
 }
 
@@ -193,6 +195,8 @@ document.getElementById('status-filters').addEventListener('click', (event) => {
   setBusy(busy);
 });
 categoryFilter.addEventListener('change', () => { renderTodos(); setBusy(busy); });
+searchInput.addEventListener('input', () => { renderTodos(); setBusy(busy); });
+clearSearch.addEventListener('click', () => { searchInput.value = ''; renderTodos(); setBusy(busy); searchInput.focus(); });
 
 async function load() {
   if (busy) return;

@@ -65,3 +65,24 @@ test('ПМ04: временная блокировка rename повторяет�
     fs.rmdirSync(directory);
   }
 });
+
+
+test('ПМ04: поиск по подстроке игнорирует регистр, крайние пробелы и Unicode-форму', async () => {
+  const { filterTasks } = await import('../public/task-filter.mjs');
+  const tasks = [{ id: 1, title: 'Отчёт ПМ04', completed: false, categoryId: 1 }, { id: 2, title: 'Coffee café', completed: true, categoryId: null }];
+  const before = structuredClone(tasks);
+  assert.deepEqual(filterTasks(tasks, { query: '  ОТЧЁТ ' }).map(t => t.id), [1]);
+  assert.deepEqual(filterTasks(tasks, { query: 'COFFEE' }).map(t => t.id), [2]);
+  assert.deepEqual(filterTasks(tasks, { query: 'cafe\u0301' }).map(t => t.id), [2]);
+  assert.deepEqual(filterTasks(tasks, { query: 'нет совпадений' }), []);
+  assert.deepEqual(tasks, before);
+});
+
+test('ПМ04: поиск совместим со статусом, категорией и пустым запросом', async () => {
+  const { filterTasks } = await import('../public/task-filter.mjs');
+  const tasks = [{ id: 1, title: 'Отчёт 1', completed: false, categoryId: 1 }, { id: 2, title: 'Отчёт 2', completed: true, categoryId: 1 }, { id: 3, title: '<script>отчёт</script>', completed: false, categoryId: null }];
+  assert.deepEqual(filterTasks(tasks, { query: 'отчёт', status: 'active', category: '1' }).map(t => t.id), [1]);
+  assert.deepEqual(filterTasks(tasks, { query: '', status: 'completed', category: '1' }).map(t => t.id), [2]);
+  assert.deepEqual(filterTasks(tasks, { query: '<script>', category: 'none' }).map(t => t.id), [3]);
+  assert.equal(filterTasks(tasks, { query: '  ' }).length, 3);
+});

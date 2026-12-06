@@ -64,6 +64,14 @@
         </div>
         <progress id="task-progress" class="task-progress" max="1" value="0" aria-label="Выполнение задач"></progress>
 
+        <div class="search-bar">
+          <div class="input-group search-input-group">
+            <label for="task-search">Поиск по названию</label>
+            <input id="task-search" type="search" maxlength="200" placeholder="Найти задачу…" autocomplete="off" aria-controls="todo-list" aria-describedby="search-summary" disabled>
+          </div>
+          <button id="clear-search" class="secondary-button" type="button" disabled>Сбросить</button>
+        </div>
+        <p id="search-summary" class="search-summary">Показано: 0 из 0</p>
         <div class="filters">
           <div id="status-filters" class="status-filters" role="group" aria-label="Состояние задач">
             <button type="button" class="filter-button selected" data-status="all" aria-pressed="true">Все <span id="count-all">0</span></button>
