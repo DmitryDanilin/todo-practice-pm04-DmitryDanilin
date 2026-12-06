@@ -8,7 +8,8 @@
     "start": "node server/index.mjs",
     "backup": "node scripts/database-tools.mjs backup",
     "restore": "node scripts/database-tools.mjs restore",
-    "doctor": "node scripts/doctor.mjs"
+    "doctor": "node scripts/doctor.mjs",
+    "benchmark": "node scripts/benchmark.mjs"
   },
   "devDependencies": {
     "jsdom": "^26.1.0",
